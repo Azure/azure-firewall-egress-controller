@@ -11,9 +11,7 @@ helm install [RELEASE_NAME] oci://mcr.microsoft.com/azfw/helmchart/afec --versio
          --set fw.policyName=<fwPolicyName> \
          --set fw.policyRuleCollectionGroup=<fwPolicyRuleCollectionGroup> \
          --set fw.policyRuleCollectionGroupPriority=<fwPolicyRuleCollectionGroupPriority> \
-         --set auth.tenantId=<azureTenantId> \
-         --set auth.clientId=<azureClientId> \
-         --set auth.clientSecret=<azureClientSecret>
+         --set auth.managedIdentityClientId=<managedIdentityClientId>
 ```
 
 2. To upgrade the chart:
@@ -27,9 +25,7 @@ helm upgrade [RELEASE_NAME] oci://mcr.microsoft.com/azfw/helmchart/afec --versio
          --set fw.policyName=<fwPolicyName> \
          --set fw.policyRuleCollectionGroup=<fwPolicyRuleCollectionGroup> \
          --set fw.policyRuleCollectionGroupPriority=<fwPolicyRuleCollectionGroupPriority> \
-         --set auth.tenantId=<azureTenantId> \
-         --set auth.clientId=<azureClientId> \
-         --set auth.clientSecret=<azureClientSecret>
+         --set auth.managedIdentityClientId=<managedIdentityClientId>
 ```
 
 4. Check the log of the newly created pod to verify if it started properly.

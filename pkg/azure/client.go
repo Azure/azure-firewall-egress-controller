@@ -66,7 +66,7 @@ func NewAzClient(subscriptionID string, resourceGroupName string, fwPolicyName s
 	if err != nil {
 		return nil
 	}
-	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	cred, err := azidentity.NewManagedIdentityCredential(nil)
 	if err != nil {
 		klog.Error("failed to obtain a credential: %v", err)
 		return nil

@@ -29,5 +29,6 @@ affinity: {}
 
 fw: {}
 
-auth: {}
+auth:
+  managedIdentityClientId: ""
 
