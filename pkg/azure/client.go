@@ -166,11 +166,19 @@ func (az *azClient) processRequest(ctx context.Context, req ctrl.Request, nodesW
 
 							//check if IP Group already exists
 							if _, ok := ipGroupsInRG[IPGroupName]; ok {
-								addressesInIpGroup := ipGroupsInRG[IPGroupName].Properties.IPAddresses
-								IPGroupProvisioningState := *ipGroupsInRG[IPGroupName].Properties.ProvisioningState
+								var addressesInIpGroup []*string
+								var IPGroupProvisioningState a.ProvisioningState
+								if ipGroupsInRG[IPGroupName].Properties != nil {
+									addressesInIpGroup = ipGroupsInRG[IPGroupName].Properties.IPAddresses
+									if ipGroupsInRG[IPGroupName].Properties.ProvisioningState != nil {
+										IPGroupProvisioningState = *ipGroupsInRG[IPGroupName].Properties.ProvisioningState
+									}
+								}
 								if len(sourceAddress) == len(addressesInIpGroup) && !checkIfElementsPresentInArray(sourceAddress, addressesInIpGroup) {
 									//IP group not changed
-									id = *ipGroupsInRG[IPGroupName].ID
+									if ipGroupsInRG[IPGroupName].ID != nil {
+										id = *ipGroupsInRG[IPGroupName].ID
+									}
 								} else if IPGroupProvisioningState == a.ProvisioningStateUpdating && pollers[IPGroupName] != nil {
 									//if the IP group is in updating state, wait for it to complete.
 									klog.Info("Waiting for the Ip group update to complete, ", IPGroupName)
@@ -246,13 +254,14 @@ func (az *azClient) BuildPolicy(erulesList azurefirewallrulesv1.AzureFirewallRul
 	isPolicyInUpdatingState := false
 	for {
 		fwPolicyObj, err := az.fwPolicyClient.Get(az.ctx, string(az.resourceGroupName), az.fwPolicyName, &a.FirewallPoliciesClientGetOptions{Expand: nil})
-		if err != nil || *fwPolicyObj.Properties.ProvisioningState != a.ProvisioningStateUpdating {
+		if err != nil || fwPolicyObj.Properties == nil || fwPolicyObj.Properties.ProvisioningState == nil || *fwPolicyObj.Properties.ProvisioningState != a.ProvisioningStateUpdating {
 			break
 		} else {
 			if !isPolicyInUpdatingState {
 				klog.Info("FW Policy is in the Updating state, waiting for the update to complete.....")
 				isPolicyInUpdatingState = true
 			}
+			time.Sleep(5 * time.Second)
 		}
 	}
 
